@@ -1,0 +1,30 @@
+# Blueprint de Render: New → Blueprint → elegir este repo.
+# Sin secretos: cada usuario trae su API Key de Xray vía OAuth desde su cliente MCP.
+services:
+  - type: web
+    name: xray-mcp
+    runtime: node
+    # free se duerme tras 15 min sin tráfico (la primera request tarda ~1 min y algunos clientes
+    # cortan antes). Para uso real conviene starter.
+    plan: free
+    region: oregon
+    # --include=dev: tsc es devDependency y hace falta para compilar.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render pone un proxy delante: 1 salto confiable (IP real para el rate limiting).
+      - key: TRUST_PROXY
+        value: "1"
+      # Opcionales:
+      # - key: XRAY_BASE_URL          # región de Xray (eu/us/au); por defecto global
+      #   value: https://eu.xray.cloud.getxray.app
+      # - key: PUBLIC_URL             # solo si usás dominio propio (si no, se usa RENDER_EXTERNAL_URL)
+      #   value: https://xray-mcp.tu-dominio.com
+      # - key: OAUTH_REDIRECT_URIS    # callbacks OAuth de otros clientes, separados por coma; `*` = un segmento
+      #   value: https://global.consent.azure-apim.net/redirect/*
